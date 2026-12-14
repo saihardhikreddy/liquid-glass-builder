@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Liquid Glass Builder: refraction, frost and springs for the web</title>
+  <meta name="description" content="Live liquid glass components in CSS, raw WebGL2 and Three.js, with copyable code and the Claude skill that builds them.">
+  <meta name="theme-color" content="#07080c">
+  <meta property="og:title" content="Liquid Glass Builder">
+  <meta property="og:description" content="Glass that bends light. Buttons, tabs, cards, sliders, toggles, droplets and a page sweep in CSS, WebGL2 and Three.js.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+  </script>
+  <script type="module" src="js/site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="nav">
+    <a class="brand" href="./" aria-label="Liquid Glass Builder home">
+      <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ad7ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M16 3c5 6.5 9 11.2 9 16a9 9 0 0 1-18 0c0-4.8 4-9.5 9-16z" fill="url(#bg1)"/><path d="M12 19a4 4 0 0 0 4 4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"/></svg>
+      <span>Liquid Glass Builder</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#components">Components</a>
+      <a href="#how">How it works</a>
+      <a href="#three">3D</a>
+      <a href="skill.html">The skill</a>
+      <a class="gh" href="https://github.com/saihardhikreddy/liquid-glass-builder">GitHub</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <h1 id="hero-title" class="sr-only">Glass that bends light</h1>
+      <div class="hero-frame">
+        <div id="hero-stage" class="hero-stage"></div>
+        <form id="tune" class="tune glass-panel" aria-label="Tune the lens" onsubmit="return false">
+          <div class="tune-head">
+            <strong>Lens</strong>
+            <span class="muted">Rendering with <span id="hero-renderer-label">WebGL2</span></span>
+          </div>
+          <div class="seg small" role="group" aria-label="Renderer">
+            <button type="button" data-renderer="css" aria-pressed="false">CSS</button>
+            <button type="button" data-renderer="webgl2" aria-pressed="true">WebGL2</button>
+            <button type="button" data-renderer="three" aria-pressed="false">Three.js</button>
+          </div>
+          <label for="p-ref">Refraction <output for="p-ref"></output></label>
+          <input id="p-ref" name="refraction" type="range" min="0" max="70" step="1">
+          <label for="p-frost">Frost <output for="p-frost"></output></label>
+          <input id="p-frost" name="frost" type="range" min="0" max="12" step="0.5">
+          <label for="p-chroma">Colour fringe <output for="p-chroma"></output></label>
+          <input id="p-chroma" name="chroma" type="range" min="0" max="8" step="0.1">
+          <label for="p-mag">Magnify <output for="p-mag"></output></label>
+          <input id="p-mag" name="magnify" type="range" min="0" max="0.35" step="0.01">
+          <label for="p-edge">Rim width <output for="p-edge"></output></label>
+          <input id="p-edge" name="edge" type="range" min="4" max="60" step="1">
+          <label for="p-w">Width <output for="p-w"></output></label>
+          <input id="p-w" name="width" type="range" min="80" max="480" step="1">
+          <label for="p-h">Height <output for="p-h"></output></label>
+          <input id="p-h" name="height" type="range" min="60" max="280" step="1">
+          <label for="p-r">Corner radius <output for="p-r"></output></label>
+          <input id="p-r" name="radius" type="range" min="0" max="140" step="1">
+          <div class="tint-row">
+            <label for="p-tint">Tint</label>
+            <input id="p-tint" name="tint" type="color">
+            <input id="p-tinta" name="tintAmount" type="range" min="0" max="0.9" step="0.01" aria-label="Tint amount">
+          </div>
+          <button id="copy-params" class="btn-ghost" type="button">Copy these settings</button>
+        </form>
+      </div>
+      <p class="hero-sub">Liquid glass components written from scratch: a signed distance field for the shape, refraction and frost at the rim, light along the edge, and springs for every move. Use the same components with <b>CSS</b>, <b>raw WebGL2</b> or <b>Three.js</b>, and copy the code for each.</p>
+    </section>
+
+    <section class="tiers" aria-labelledby="tiers-title">
+      <h2 id="tiers-title">Three renderers, one recipe</h2>
+      <div class="tier-grid">
+        <article class="tier glass-panel">
+          <span class="tag">Tier 1 + 2</span>
+          <h3>CSS</h3>
+          <p>A translucent fill with <code>backdrop-filter</code>, an inner highlight and a soft shadow. In Chromium, an SVG displacement map, generated at each element's size, bends the rim.</p>
+          <ul><li>Works in every modern browser</li><li>Cheapest to run</li><li>No true merge; droplets use an SVG goo filter</li></ul>
+        </article>
+        <article class="tier glass-panel">
+          <span class="tag">Tier 3</span>
+          <h3>WebGL2</h3>
+          <p>One full-screen triangle and one fragment shader. Up to eight shapes per stage as uniforms, layered or melted together with a smooth minimum.</p>
+          <ul><li>Real refraction and colour fringe</li><li>Gooey merge between shapes</li><li>The loop sleeps when every spring is at rest</li></ul>
+        </article>
+        <article class="tier glass-panel">
+          <span class="tag">Tier 3</span>
+          <h3>Three.js</h3>
+          <p>The same shader on a <code>RawShaderMaterial</code> plane, for pages that already run Three.js. For glass in a 3D scene, see the physical transmission demo below.</p>
+          <ul><li>Drop-in for existing scenes</li><li>Identical look to WebGL2</li><li>3D objects with <code>MeshPhysicalMaterial</code></li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="components" class="components" aria-labelledby="comp-title">
+      <div class="section-head">
+        <h2 id="comp-title">Components</h2>
+        <p>Every stage below is live. Switch the renderer, play with the control, and copy the code underneath. Real buttons and inputs sit on top of the glass, so focus, keyboard and screen readers work in every renderer.</p>
+      </div>
+      <div id="gallery" class="gallery"></div>
+    </section>
+
+    <section id="three" class="three" aria-labelledby="three-title">
+      <div class="section-head">
+        <h2 id="three-title">Glass in 3D</h2>
+        <p>When the glass lives in a scene rather than on a page, use physical transmission: a rounded box with <code>MeshPhysicalMaterial</code>, dispersion for the colour fringe and a clearcoat for the rim. Move the pointer over it to tilt it.</p>
+      </div>
+      <div class="three-grid">
+        <div id="three-stage" class="three-stage" role="img" aria-label="A rounded glass tile and two glass beads floating over a colourful backdrop"></div>
+        <div class="code">
+          <div class="code-head"><span class="file">glass-tile.js</span><button id="copy-3d" class="copy" type="button">Copy</button></div>
+          <pre><code id="code-3d">import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer)
+  .fromScene(new RoomEnvironment(), 0.04).texture;
+
+const glass = new THREE.MeshPhysicalMaterial({
+  transmission: 1, roughness: 0.08, thickness: 0.6,
+  ior: 1.45, dispersion: 0.3, clearcoat: 1,
+});
+const tile = new THREE.Mesh(new RoundedBoxGeometry(3.6, 2.2, 0.5, 8, 0.48), glass);
+scene.add(tile);
+// Put something colourful behind it: transmission needs a scene to bend.</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="how" class="how" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">How it works</h2>
+        <p>The whole effect is eight small steps in one fragment shader. WebGL cannot read the page, so each stage draws its own background into a texture (an image, a video, a canvas or a paint function) and the glass samples that.</p>
+      </div>
+      <ol class="steps">
+        <li><b>Background texture.</b> The stage rasterises what sits behind the glass at device pixel ratio and uploads it once, then again on resize.</li>
+        <li><b>Shape as a distance field.</b> Each control is a rounded box SDF: negative inside, zero on the edge, positive outside.</li>
+        <li><b>Merge.</b> Shapes in one group meet through a polynomial smooth minimum, so droplets grow a neck instead of overlapping.</li>
+        <li><b>Refraction.</b> The SDF gradient is the edge normal. Near the rim, samples are pulled inward along it, and the centre is magnified a little.</li>
+        <li><b>Colour fringe.</b> Red, green and blue read at slightly different offsets, only near the rim, where real glass splits light.</li>
+        <li><b>Frost.</b> Sixteen samples on a golden-angle spiral, a few pixels wide, so it still reads as glass and not fog.</li>
+        <li><b>Light.</b> A rim highlight that favours the top-left edge, a Fresnel term, an inner hairline and a soft shadow drawn under each layer.</li>
+        <li><b>Springs.</b> Width, height, position and lens travel each ride a damped spring. Width and height use different ones, which is where the wobble comes from.</li>
+      </ol>
+      <div class="how-code">
+        <div class="code">
+          <div class="code-head"><span class="file">glass.frag (GLSL ES 3.00)</span><button id="copy-shader" class="copy" type="button">Copy</button></div>
+          <pre class="tall"><code id="shader-code"></code></pre>
+        </div>
+        <div class="code">
+          <div class="code-head"><span class="file">spring.js</span><button id="copy-spring" class="copy" type="button">Copy</button></div>
+          <pre><code id="spring-code">// Integrate every animated value as a damped spring.
+// w: stiffness (rad/s), z: damping ratio. Clamp dt to 1/30 and sub-step.
+function spring(s, target, dt, w = 14, z = 0.6) {
+  const a = -2 * z * w * s.v - w * w * (s.x - target);
+  s.v += a * dt;
+  s.x += s.v * dt;
+}
+
+// Presets used on this site
+const press       = [16, 0.6];
+const hoverWidth  = [17, 0.42]; // different from height,
+const hoverHeight = [12, 0.35]; // so the glass wobbles
+const dropletOut  = [5, 0.72];
+const dropletIn   = [13, 0.7];
+const tabLens     = [14, 0.65];</code></pre>
+          <ul class="checks">
+            <li>Without WebGL2 every stage falls back to the CSS renderer.</li>
+            <li><code>prefers-reduced-motion</code> snaps springs to their targets, and the sweep cross-fades.</li>
+            <li>Stages draw only while a spring moves and pause offscreen.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="skill-cta glass-panel" aria-labelledby="cta-title">
+      <div>
+        <h2 id="cta-title">Have Claude build it for your app</h2>
+        <p>Everything here comes from one Claude skill, <code>apple-liquid-glass-builder</code>. Add it to Claude and ask for glass buttons, a tab bar or a sweep transition in your own stack: plain HTML, React, Three.js, SwiftUI or Flutter.</p>
+      </div>
+      <a class="btn-solid" href="skill.html">Read the skill</a>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Liquid Glass Builder. Original code under the MIT license. Not affiliated with Apple.</p>
+    <p><a href="https://github.com/saihardhikreddy/liquid-glass-builder">Source on GitHub</a> · <a href="lib/liquid-glass.js">liquid-glass.js</a> · <a href="skill.html">The skill</a></p>
+  </footer>
+</body>
+</html>

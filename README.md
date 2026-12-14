@@ -1,0 +1,54 @@
+# Liquid Glass Builder
+
+Live liquid glass components for the web, written from scratch and rendered three ways: **CSS**, **raw WebGL2** and **Three.js**. Plus the Claude skill that builds them.
+
+**Live site:** https://liquid-glass-builder.vercel.app
+
+## What's here
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The showcase: a tunable hero lens, live components with a renderer switch and copyable code, a 3D glass scene and a walkthrough of the shader. |
+| `skill.html` | What the skill does, how to install it, and the full `SKILL.md`. |
+| `skill/apple-liquid-glass-builder/SKILL.md` | The Claude skill. `skill/apple-liquid-glass-builder.zip` is the same folder, ready to upload. |
+| `lib/liquid-glass.js` | The library the site runs on. One ES module, no dependencies (Three.js is optional and passed in). |
+| `js/`, `css/` | Site code. |
+| `vendor/three/` | Three.js r170 (MIT), served locally for the Three.js demos. |
+
+## Components
+
+`GlassButton`, `GlassTabs`, `GlassCard`, `GlassSlider`, `GlassToggle`, `GlassDroplets`, `GlassLens`, and `sweep()` for page transitions.
+
+```html
+<div id="stage" style="height:320px"></div>
+<script type="module">
+  import { createStage, GlassButton, GlassTabs } from "https://liquid-glass-builder.vercel.app/lib/liquid-glass.js";
+
+  const stage = createStage(document.getElementById("stage"), {
+    renderer: "webgl2",          // "css" | "webgl2" | "three" (pass { THREE } too)
+    background: "photo.jpg",     // image, video, canvas, colour or (ctx, w, h) => {}
+  });
+  stage.ui.style.cssText = "display:flex;align-items:center;justify-content:center;gap:14px";
+
+  new GlassButton(stage, { label: "Continue", tint: "#0a84ff" });
+  new GlassTabs(stage, { items: ["Today", "Week", "Month"] });
+</script>
+```
+
+Real buttons and inputs sit on top of the glass, so focus, keyboard and screen readers work in every renderer. Without WebGL2 a stage falls back to CSS, `prefers-reduced-motion` snaps every spring to rest, and the render loop sleeps whenever nothing moves.
+
+## How the glass works
+
+One fragment shader: a rounded-box signed distance field per shape, a polynomial smooth minimum to merge shapes in a group, refraction along the SDF normal near the rim, a red/green/blue fringe, golden-angle frost, rim light with a Fresnel term, and a soft shadow per layer. Every size and position rides a damped spring. The full walkthrough is on the site.
+
+## Run locally
+
+It's a static site with no build step:
+
+```sh
+npx serve .
+```
+
+## License
+
+MIT. Original code; not affiliated with Apple. Three.js is MIT, © its authors.
