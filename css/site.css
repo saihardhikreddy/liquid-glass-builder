@@ -15,6 +15,7 @@
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --side: 260px;
+  --preview: #0b0b0d;
   color-scheme: dark;
 }
 [data-theme="light"] {
@@ -30,6 +31,7 @@
   --hover: rgba(0, 0, 0, 0.045);
   --code: #f6f6f4;
   --bar: rgba(255, 255, 255, 0.7);
+  --preview: #ffffff;
   color-scheme: light;
 }
 [data-theme="dark"] .sun, [data-theme="light"] .moon { display: none; }
@@ -83,16 +85,19 @@ main:focus { outline: none; }
 .chip.ghost:hover { background: transparent; color: var(--muted); }
 
 /* ---------- Home ---------- */
-.hero { position: relative; height: max(620px, 100svh); overflow: hidden; }
-.hero-stage { position: absolute; inset: 0; }
-.hero-stage .lg-ui.hero-ui { display: flex; align-items: flex-end; justify-content: center; padding-bottom: 13vh; }
-.hero-copy { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  padding: 0 20px 12vh; pointer-events: none; }
-.hero h1 { font-size: clamp(44px, 8.5vw, 108px); font-weight: 760; letter-spacing: -0.045em; line-height: 0.98; margin: 0 0 22px;
-  color: #fff; text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35); }
-.hero p { margin: 0; max-width: 560px; font-size: clamp(16px, 2vw, 19px); color: rgba(255, 255, 255, 0.72); }
-[data-theme="light"] .hero h1 { color: #0b0d12; text-shadow: none; }
-[data-theme="light"] .hero p { color: rgba(11, 13, 18, 0.66); }
+.hero { position: relative; min-height: max(600px, 100svh); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 120px 20px 60px; text-align: center; }
+.hero h1 { font-size: clamp(42px, 6.4vw, 96px); font-weight: 700; letter-spacing: -0.035em; line-height: 1; margin: 0; text-wrap: balance; }
+@media (min-width: 640px) { .hero h1 { white-space: nowrap; } }
+.hero p { margin: 24px 0 0; max-width: 40ch; font-size: clamp(17px, 1.6vw, 19px); color: var(--muted); text-wrap: balance; }
+.hero-slide { margin-top: 28px; width: 100%; display: flex; justify-content: center; }
+/* Room for the thumb's shadow: the page leans in around this box during the turn. */
+.hero-keep { width: min(544px, 100%); border-radius: 80px; }
+.hero-stage { position: relative; height: 200px; }
+.hero-stage .lg-ui.hero-ui { display: flex; align-items: center; justify-content: center; }
+.enter { animation: enter 1s cubic-bezier(0.2, 0.8, 0.2, 1) var(--d, 0s) both; }
+@keyframes enter { from { opacity: 0; filter: blur(12px); transform: translateY(var(--y, 0)); } }
+@media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
 
 .home-sec { max-width: 1180px; margin: 0 auto; padding: 96px 24px 0; }
 .home-sec h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 720; }
@@ -184,7 +189,8 @@ main:focus { outline: none; }
   background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
   background-position: right 13px top 13px, right 9px top 13px; background-size: 4px 4px; background-repeat: no-repeat; }
 .bd option { background: var(--panel); color: var(--text); }
-.pstage { position: relative; }
+.pstage { position: relative; background: var(--preview); }
+.play-stage { background: var(--preview); }
 .pstage-inner { position: absolute; inset: 0; }
 .preview-code .code { border-radius: 0; box-shadow: none; margin: 0; }
 .preview-code pre { max-height: 520px; }
@@ -205,6 +211,7 @@ main:focus { outline: none; }
 .demo-content .demo-art { margin-bottom: 8px; }
 .demo-content span { font-size: 13px; color: var(--lg-fg2); }
 .demo-amount { font-size: 48px; font-weight: 760; letter-spacing: -0.03em; color: var(--lg-fg); text-shadow: var(--lg-shadow); font-variant-numeric: tabular-nums; }
+.demo-link { border: 0; background: none; padding: 0; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .demo-note { margin: 0; color: var(--lg-fg2); font-size: 14px; text-shadow: var(--lg-shadow); }
 
 /* Sweep controls. */
@@ -228,7 +235,7 @@ main:focus { outline: none; }
 .play-panel label input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--accent); }
 .play-panel output { font: 12px var(--mono); color: var(--text); }
 .play-panel .row { display: flex; justify-content: space-between; align-items: center; }
-.three-stage { position: relative; height: 440px; border-radius: 22px; overflow: hidden; margin-top: 18px; box-shadow: inset 0 0 0 1px var(--line); background: #0b1026; }
+.three-stage { position: relative; height: 440px; border-radius: 22px; overflow: hidden; margin-top: 18px; box-shadow: inset 0 0 0 1px var(--line); background: var(--preview); }
 .three-stage canvas { display: block; width: 100%; height: 100%; }
 
 /* ---------- Code ---------- */

@@ -112,3 +112,21 @@ function drawHeadline(ctx, w, h, lines, opts) {
     ctx.fillText(opts.kicker, cx, cy + (lines.length / 2) * size * 1.02 + size * 0.32);
   }
 }
+
+/** The page's own colour and a fine grid centred on the glass, fading to nothing at its edge. */
+export function plainBackdrop({ light = false, color, grid = true, cols = 13, rows = 7, cell = 40 } = {}) {
+  return (ctx, w, h) => {
+    ctx.fillStyle = color ?? (light ? "#ffffff" : "#0b0b0d");
+    ctx.fillRect(0, 0, w, h);
+    if (!grid) return;
+    const x0 = Math.round(w / 2 - (cols * cell) / 2), y0 = Math.round(h / 2 - (rows * cell) / 2);
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const d = Math.hypot((c - (cols - 1) / 2) / (cols / 2), (r - (rows - 1) / 2) / (rows / 2));
+      const a = Math.min(1, Math.max(0, (1 - d) / 0.45)) * 0.1;
+      if (a <= 0) continue;
+      ctx.fillStyle = light ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`;
+      ctx.fillRect(x0 + c * cell, y0 + r * cell, cell, 1);
+      ctx.fillRect(x0 + c * cell, y0 + r * cell, 1, cell);
+    }
+  };
+}

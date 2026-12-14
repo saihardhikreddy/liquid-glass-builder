@@ -13,6 +13,7 @@ Live liquid glass components for the web, written from scratch and rendered thre
 | `lib/liquid-glass.js` | The library the site runs on. One ES module, no dependencies (Three.js is optional and passed in). |
 | `js/app.js` | Router and pages. `js/docs-data.js` holds every component's words, props and preview code. |
 | `css/` | Site styles, light and dark. |
+| `vendor/liquid-glass-ui/sweep.js` | The page sweep from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, © 2026 Bilal Abdullah Gürşen), built unchanged from its `glass-sweep.ts` and the modules it imports. The landing page and the Sweep docs page use it. |
 | `vendor/three/` | Three.js r170 (MIT), served locally for the Three.js demos. |
 
 ## Components
@@ -56,4 +57,4 @@ npx serve -s .   # -s so /docs/... routes fall back to index.html
 
 ## License
 
-MIT. Original code; not affiliated with Apple. Three.js is MIT, © its authors.
+MIT. Not affiliated with Apple. The page sweep in `vendor/liquid-glass-ui/` is Liquid Glass UI's, under its own MIT license (see the LICENSE file there). Three.js is MIT, © its authors.

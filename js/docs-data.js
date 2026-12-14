@@ -412,18 +412,19 @@ chip.onclick = () => (chip.style.transform = chip.style.transform ? "" : "rotate
     a11y: ["role=button: Enter or Space splits and merges."],
   },
   sweep: {
-    name: "Sweep", cls: "sweep", blurb: "A wave of colour turns the page behind it.",
-    lead: "A page transition. While the work runs, the page leans a little toward where the wave will leave from. Then the new page is already there behind a wavy front that opens from the control or from an edge; four stripes of colour ride just behind the front over a strip of blurred page, and when it has passed, its colours linger on the edges and fade.",
+    name: "Sweep", cls: "sweepPage", blurb: "A wave of colour turns the page behind it.",
+    lead: "A page transition, from Liquid Glass UI (MIT) and used here unchanged. While the work runs the page leans in towards the control, then it is struck: a ring opens from under the control, or a wave from a side, and the next page is already there behind it. The wave carries its colours and specks of light, bends the page at its crest, and leaves its colour on the edges of the screen as it goes.",
     use: ["The one step that changes the whole screen: signing in, paying, opening the app from its landing page.", "The end of a Slide to Confirm."],
     not: ["Every link and tab: it takes the whole screen for a second.", "Changes to part of a page: Dialog, Popover or Accordion open in place."],
     custom: true,
-    props: [["from", "Element | 'top' | 'bottom' | 'left' | 'right' | {x,y}", "centre", "Where the wave starts. An element gives a ring from under it."],
-      ["side", "'center' | 'top' | 'bottom' | 'left' | 'right'", "'center'", "With an element: a ring, or a front from that side in line with it."],
-      ["work", "Promise | () => Promise", "—", "What the page waits on while it leans. If it rejects, nothing turns."],
-      ["change", "(result) => void | Promise", "—", "Turns the page. Runs inside a view transition."],
-      ["colors", "[pale, light, vivid, deep]", "SWEEP.colors", "Four colours from the front to the back."],
-      ["page", "Element", "main", "What leans."], ["SWEEP", "object", "—", "Defaults for every sweep: colors, stripe, gather."]],
-    a11y: ["Under prefers-reduced-motion there is no wave: the page cross-fades.", "Without view transitions the band covers the screen, the change runs under it and the band fades."],
+    props: [["at", "{ x, y }", "—", "What the page leans in towards. sweepFrom(control, from) fills in at, keep, under, span and from."],
+      ["from", "'top' | 'bottom' | 'left' | 'right' | 'center'", "SWEEP.from ('top')", "A side of the screen, or 'center': a ring that opens from the control."],
+      ["work", "Promise", "—", "What the page waits on. It leans for as long as this takes, SWEEP.gather ms at the least."],
+      ["change", "() => unknown", "—", "Turns the page. It runs inside the view transition."],
+      ["colors", "[deep, vivid, light, pale] | null", "null", "Four hex colours from the back of the wake to its front; null is the kit's own palette."],
+      ["tune", "Partial<typeof SWEEP>", "—", "Any of SWEEP's numbers for this turn alone: edge, linger, tones, beat, sink, …"],
+      ["returns", "boolean", "—", "false when nothing plays (reduced motion, no WebGL2, no view transitions, a sweep already playing); change is not called then."]],
+    a11y: ["Under prefers-reduced-motion nothing plays: sweepPage returns false and you turn the page yourself.", "The transition ends at once on any pointer, wheel or key press."],
   },
 };
 
@@ -437,4 +438,4 @@ export const GUIDES = [
 ];
 
 export const ORDER = [...GUIDES.map(([s]) => s), ...GROUPS.flatMap(([, list]) => list)];
-export const BACKDROPS = [["aurora", "Colour"], ["dusk", "Dusk"], ["ocean", "Ocean"], ["grid", "Grid"], ["light", "Light"]];
+

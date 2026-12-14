@@ -2,7 +2,7 @@
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { Spring } from "/lib/liquid-glass.js";
-import { backdrop } from "/js/backdrops.js";
+import { plainBackdrop } from "/js/backdrops.js";
 
 export function mountGlass3D(el, THREE) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -21,7 +21,7 @@ export function mountGlass3D(el, THREE) {
   const bg = document.createElement("canvas");
   bg.width = 1600; bg.height = 1000;
   const ctx = bg.getContext("2d");
-  backdrop("aurora", { word: "depth", seed: 3, grid: 40 })(ctx, 1600, 1000);
+  plainBackdrop({ color: "#0b0b0d", cols: 40, rows: 25, cell: 40 })(ctx, 1600, 1000);
   const tex = new THREE.CanvasTexture(bg);
   tex.colorSpace = THREE.SRGBColorSpace;
   const plane = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), new THREE.MeshBasicMaterial({ map: tex }));

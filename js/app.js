@@ -1,10 +1,11 @@
 import * as LG from "/lib/liquid-glass.js";
-import { COMPONENTS, GROUPS, GUIDES, ORDER, BACKDROPS } from "/js/docs-data.js";
-import { backdrop } from "/js/backdrops.js";
+import { COMPONENTS, GROUPS, GUIDES, ORDER } from "/js/docs-data.js";
+import { plainBackdrop } from "/js/backdrops.js";
+import { SWEEP, sweepPage, sweepFrom, pullPage } from "/vendor/liquid-glass-ui/sweep.js";
 import { highlight, copyButton } from "/js/highlight.js";
 import { renderMarkdown } from "/js/markdown.js";
 
-const { createStage, supportsWebGL2, GlassSlideToConfirm, GlassLens, GlassButton, sweep, SWEEP_PALETTES, GLASS_FRAG } = LG;
+const { createStage, supportsWebGL2, GlassSlideToConfirm, GlassLens, GlassButton, GlassActionButton, GLASS_FRAG } = LG;
 const app = document.getElementById("app");
 const ORIGIN = location.origin;
 const LIB_URL = ORIGIN + "/lib/liquid-glass.js";
@@ -18,15 +19,12 @@ const pref = {
   get theme() { return document.documentElement.dataset.theme; },
   get renderer() { const r = localStorage.getItem("lgb-renderer") || "webgl2"; return supportsWebGL2() ? r : "css"; },
   set renderer(v) { localStorage.setItem("lgb-renderer", v); },
-  get backdrop() { return localStorage.getItem("lgb-backdrop") || (this.theme === "light" ? "light" : "aurora"); },
-  set backdrop(v) { localStorage.setItem("lgb-backdrop", v); },
 };
 
 document.getElementById("theme").addEventListener("click", () => {
   const next = pref.theme === "dark" ? "light" : "dark";
   document.documentElement.dataset.theme = next;
   localStorage.setItem("lgb-theme", next);
-  if (!localStorage.getItem("lgb-backdrop-picked")) localStorage.removeItem("lgb-backdrop");
   render(location.pathname, { keepScroll: true });
 });
 
@@ -42,15 +40,17 @@ async function makeStage(el, renderer, bg, extra = {}) {
   return s;
 }
 const bgTone = (bg) => (bg?.tone ?? "dark");
-function paint(name, opts) {
-  const base = backdrop(name, opts);
-  const dark = name !== "light";
-  // A light veil of shade keeps white labels readable over the brightest colours.
-  const f = (ctx, w, h) => { base(ctx, w, h); if (dark) { ctx.fillStyle = "rgba(6,8,14,.22)"; ctx.fillRect(0, 0, w, h); } };
-  f.tone = dark ? "dark" : "light";
+/** The page's own colour behind every piece of glass, with a fine grid centred on it (or none). */
+function paint(el, { grid = true, cols, rows } = {}) {
+  const light = pref.theme === "light";
+  let color;
+  for (let n = el; n && !color; n = n.parentElement) { const c = getComputedStyle(n).backgroundColor; if (c && c !== "rgba(0, 0, 0, 0)" && c !== "transparent") color = c; }
+  const f = plainBackdrop({ light, color, grid, cols, rows });
+  f.tone = light ? "light" : "dark";
   return f;
 }
-function clearStages() { stages.forEach((s) => s.destroy()); stages = []; document.querySelectorAll("body > .lg-tip").forEach((n) => n.remove()); }
+let cleanups = [];
+function clearStages() { cleanups.forEach((f) => f()); cleanups = []; stages.forEach((s) => s.destroy()); stages = []; document.querySelectorAll("body > .lg-tip").forEach((n) => n.remove()); }
 
 /* Runs a code sample with every export of the library in scope. */
 const NAMES = Object.keys(LG).filter((k) => /^[A-Za-z_$][\w$]*$/.test(k));
@@ -126,10 +126,10 @@ function renderHome() {
   const count = Object.keys(COMPONENTS).length;
   app.innerHTML = `
   <section class="hero" aria-labelledby="hero-title">
-    <div class="hero-stage" id="hero-stage"></div>
-    <div class="hero-copy">
-      <h1 id="hero-title">Liquid glass,<br>built from scratch.</h1>
-      <p>${count} components in CSS, WebGL2 and Three.js. Real HTML underneath, one small shader on top.</p>
+    <h1 id="hero-title" class="enter" style="--d:.4s">Liquid glass, built from scratch.</h1>
+    <p class="enter" style="--d:.6s;--y:12px">${count} glass components for the web, in CSS, WebGL2 and Three.js. Real HTML underneath, one small shader on top.</p>
+    <div class="hero-slide enter" style="--d:.75s;--y:12px">
+      <div class="hero-keep" data-sweep-keep><div class="hero-stage" id="hero-stage"></div></div>
     </div>
   </section>
 
@@ -179,22 +179,23 @@ const stage = createStage(document.querySelector("#editor"), {
 new GlassToolbar(stage, { tools: ["bold", "italic", "|", "link"], primary: "Publish" });
 new GlassTabs(stage, { items: ["Draft", "Preview", "History"] });`;
 
+/* The landing page's turn: the kit's sweepPage with the reference demo's own values for it. */
+const LANDING_TURN = { from: "center", colors: null, tune: { edge: 30, tones: 0.15, linger: 0.3, sink: 1, beat: 380 } };
+
 async function mountHero() {
   const el = document.getElementById("hero-stage");
-  const light = pref.theme === "light";
-  const bg = paint(light ? "light" : "night", { word: false, seed: 11 });
-  const stage = await makeStage(el, pref.renderer, bg, { light: { edge: 20 } });
+  const stage = await makeStage(el, pref.renderer, paint(el, { grid: false }));
   stage.ui.classList.add("hero-ui");
   const slide = new GlassSlideToConfirm(stage, {
-    label: "Slide to open the docs", doneLabel: "Opening", width: 320,
-    onConfirm: (thumb) => {
-      sweep({ from: thumb, side: "center", page: app, change: () => navigate("/docs") }).then((ok) => { if (!ok) slide.reset(); });
+    label: "Slide to open the docs", doneLabel: "Opening", width: Math.min(384, el.clientWidth - 40),
+    onConfirm: () => {
+      const work = new Promise((r) => setTimeout(r, SWEEP.gather));
+      const go = () => navigate("/docs");
+      if (sweepPage({ ...sweepFrom(slide.root, LANDING_TURN.from), under: null, colors: LANDING_TURN.colors, tune: LANDING_TURN.tune, work, change: go })) return;
+      setTimeout(go, 520);
     },
   });
-  slide.root.classList.add("hero-slide");
-  const narrow = el.clientWidth < 700;
-  new GlassLens(stage, { width: narrow ? 96 : 150, height: narrow ? 96 : 150, radius: narrow ? 48 : 75, at: narrow ? [0.8, 0.17] : [0.82, 0.3], refraction: 30, magnify: 0.16, chroma: 3, frost: 0.5 });
-  new GlassLens(stage, { width: narrow ? 64 : 90, height: narrow ? 64 : 90, radius: narrow ? 32 : 45, at: narrow ? [0.15, 0.68] : [0.16, 0.7], refraction: 22, magnify: 0.12, chroma: 2.5, frost: 0.5 });
+  cleanups.push(pullPage(slide.root, LANDING_TURN.from));
 }
 
 function footer() {
@@ -205,7 +206,7 @@ function footer() {
       <div><b>Components</b>${comps.map((s) => `<a href="/docs/${s}" data-link>${COMPONENTS[s].name}</a>`).join("")}</div>
       <div><b>Resources</b><a href="${REPO}">GitHub</a><a href="/lib/liquid-glass.js">liquid-glass.js</a><a href="/skill/apple-liquid-glass-builder/SKILL.md">SKILL.md</a><a href="/skill/apple-liquid-glass-builder.zip">Skill (.zip)</a></div>
     </div>
-    <p class="muted">Original code under the MIT license. Not affiliated with Apple.</p>
+    <p class="muted">MIT license. The page sweep is <a href="https://github.com/bilalgursen/liquid-glass">Liquid Glass UI</a>'s own (MIT, Bilal Abdullah Gürşen). Not affiliated with Apple.</p>
   </footer>`;
 }
 
@@ -273,7 +274,6 @@ function previewCard({ code, layout = "", pre = "", height = 380, file = "demo.j
   card.innerHTML = `<div class="preview-head">
       <div class="ptabs" role="tablist"><button role="tab" aria-selected="true" data-t="preview">Preview</button><button role="tab" aria-selected="false" data-t="code">Code</button></div>
       <div class="preview-tools">
-        <label class="bd"><span class="sr-only">Backdrop</span><select>${BACKDROPS.map(([k, n]) => `<option value="${k}" ${k === pref.backdrop ? "selected" : ""}>${n}</option>`).join("")}</select></label>
         <span class="file">${esc(file)}</span>
       </div>
     </div>
@@ -290,18 +290,13 @@ function previewCard({ code, layout = "", pre = "", height = 380, file = "demo.j
     codeEl.hidden = !code;
     if (code) showCode();
   }));
-  card.querySelector("select").addEventListener("change", (e) => {
-    pref.backdrop = e.target.value;
-    localStorage.setItem("lgb-backdrop-picked", "1");
-    mount();
-  });
   let stage = null;
   async function mount() {
     if (stage) { stage.destroy(); stages = stages.filter((s) => s !== stage); }
     const el = document.createElement("div");
     el.className = "pstage-inner";
     stageEl.replaceChildren(el);
-    stage = await makeStage(el, pref.renderer, paint(pref.backdrop));
+    stage = await makeStage(el, pref.renderer, paint(stageEl));
     if (layout) stage.ui.style.cssText = layout;
     if (pre) stage.ui.innerHTML = pre;
     if (custom) custom.build(stage);
@@ -322,7 +317,7 @@ function componentPage(doc, slug, c) {
     <p class="lead">${esc(c.lead)}</p>
     <div class="doc-actions">
       <button class="chip" type="button" data-copy-page>${LG.icon("copy", 15)}Copy page</button>
-      <a class="chip" href="${REPO}/blob/main/lib/liquid-glass.js">${LG.icon("link", 15)}Source</a>
+      <a class="chip" href="${REPO}/blob/main/${slug === "sweep" ? "vendor/liquid-glass-ui/sweep.js" : "lib/liquid-glass.js"}">${LG.icon("link", 15)}Source</a>
       <span class="chip ghost">${c.cls}</span>
     </div>
     <div data-preview></div>
@@ -339,7 +334,7 @@ function componentPage(doc, slug, c) {
     <h2>Accessibility</h2>
     <ul class="a11y">${c.a11y.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
 
-  if (slug === "sweep") return sweepPage(doc, c);
+  if (slug === "sweep") return sweepDocPage(doc, c);
   const card = previewCard({ code: c.code, layout: c.layout ?? "display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;padding:24px", pre: c.pre, file });
   doc.querySelector("[data-preview]").replaceWith(card);
   doc.querySelector("[data-usage]").replaceWith(codeBlock(`import { createStage, ${c.cls} } from "${LIB_URL}";\n\nconst stage = createStage(container, { renderer: "${pref.renderer}", background: "photo.jpg" });\n\n${c.code}`, "usage.js"));
@@ -358,50 +353,69 @@ async function copyText(btn, text) {
 
 /* ---------------- Sweep page ---------------- */
 
-function sweepPage(doc, c) {
-  const st = { side: "center", palette: "aurora", colors: [...SWEEP_PALETTES.aurora] };
-  const callCode = () => `sweep({
-  from: payButton,          // the ring opens from under it
-  side: "${st.side}",${" ".repeat(Math.max(1, 15 - st.side.length))}// or "top", "bottom", "left", "right"
-  colors: ${JSON.stringify(st.colors)}, // front (pale) to back (deep)
-  work: fetch("/api/pay", { method: "POST" }), // the page leans while this runs
-  change: () => showReceipt(),                  // runs inside a view transition
-});`;
+const SWEEP_COLORS = {
+  kit: null,
+  green: ["#009646", "#35ba00", "#8ceb5a", "#c4ff78"],
+  ocean: ["#0038a8", "#0a6cff", "#5fb2ff", "#bfe3ff"],
+  sunset: ["#b3123a", "#ff4f3a", "#ff9b5a", "#ffd9a0"],
+  mono: ["#2a2a2e", "#5c5c66", "#a3a3ad", "#e8e8ee"],
+};
+const SWATCH = { kit: "linear-gradient(90deg,#3a5bff,#a44dff,#ff6a8a,#ffd36a)" };
+
+function sweepDocPage(doc, c) {
+  const st = { side: "center", palette: "green" };
+  const colorsCode = () => (SWEEP_COLORS[st.palette] ? JSON.stringify(SWEEP_COLORS[st.palette]) : "null");
+  const callCode = () => `const work = pay();                     // the page waits on it, leaning in
+if (!sweepPage({
+  ...sweepFrom(button, "${st.side}"),${" ".repeat(Math.max(1, 13 - st.side.length))}// "center" is a ring from the button
+  colors: ${colorsCode()},
+  work,
+  change: () => showReceipt(),           // runs inside the view transition
+})) work.then(showReceipt);              // reduced motion, no WebGL2: just turn`;
   const controls = document.createElement("div");
   controls.className = "sweep-controls";
   controls.innerHTML = `
-    <div class="seg" role="group" aria-label="Where the wave starts">${["center", "top", "bottom", "left", "right"].map((s) => `<button type="button" data-side="${s}" aria-pressed="${s === st.side}">${s === "center" ? "Ring from button" : s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</div>
-    <div class="palettes" role="group" aria-label="Colours">${Object.keys(SWEEP_PALETTES).map((p) => `<button type="button" data-pal="${p}" aria-pressed="${p === st.palette}" title="${p}" style="background:linear-gradient(90deg,${SWEEP_PALETTES[p].join(",")})"><span class="sr-only">${p}</span></button>`).join("")}</div>
-    <div class="swatches">${st.colors.map((col, i) => `<label><span class="sr-only">Colour ${i + 1}</span><input type="color" data-i="${i}" value="${col}"></label>`).join("")}</div>`;
+    <div class="seg" role="group" aria-label="Where the wave comes from">${["center", "top", "bottom", "left", "right"].map((s) => `<button type="button" data-side="${s}" aria-pressed="${s === st.side}">${s === "center" ? "Ring" : s[0].toUpperCase() + s.slice(1)}</button>`).join("")}</div>
+    <div class="palettes" role="group" aria-label="Colours">${Object.keys(SWEEP_COLORS).map((p) => `<button type="button" data-pal="${p}" aria-pressed="${p === st.palette}" title="${p === "kit" ? "The kit's own palette" : p}" style="background:${SWATCH[p] ?? `linear-gradient(90deg,${SWEEP_COLORS[p].join(",")})`}"><span class="sr-only">${p}</span></button>`).join("")}</div>`;
   let paid = false;
   const card = previewCard({
-    height: 400, file: "glass-sweep.js",
+    height: 360, file: "glass-sweep.js",
     custom: {
-      code: () => usage(pref.renderer, `const pay = new GlassButton(stage, { label: "Pay now", icon: "arrow", tint: "#ffffff", tintAmount: 0.85 });
-pay.root.style.color = "#0b0d12";
-pay.root.onclick = () => ${callCode().replace("payButton", "pay.root").replace(/\n/g, "\n  ")}`, { layout: "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px" }),
+      code: () => `import { GlassActionButton } from "${LIB_URL}";
+import { sweepPage, sweepFrom } from "${ORIGIN}/vendor/liquid-glass-ui/sweep.js";
+
+const button = new GlassActionButton(stage, {
+  label: "Pay now", icon: "arrow", tint: "#ffffff", tintAmount: 0.9, doneLabel: "Paid",
+  onAction: () => {
+    ${callCode().replace(/\n/g, "\n    ")}
+    return work;
+  },
+}).root;`,
       build(stage) {
-        stage.ui.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px";
+        stage.ui.style.cssText = "display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px";
         const amount = document.createElement("div");
         amount.className = "demo-amount";
-        stage.ui.append(amount);
         const note = document.createElement("p");
         note.className = "demo-note";
+        const slot = document.createElement("div");
+        stage.ui.append(amount, slot, note);
         let btn;
         const show = () => {
           amount.textContent = paid ? "Paid" : "$48.00";
-          note.textContent = paid ? "Receipt sent. See you Friday." : "Two tickets, Friday at 20:00";
+          note.innerHTML = paid ? `<button type="button" class="demo-link">Back to the order</button>` : "Two tickets, Friday at 20:00";
+          note.querySelector("button")?.addEventListener("click", () => { paid = false; show(); });
+          slot.style.visibility = paid ? "hidden" : "";
           btn?.destroy();
-          btn = new GlassButton(stage, { label: paid ? "Back to the order" : "Pay now", icon: paid ? "back" : "arrow", iconPosition: paid ? "start" : "end",
-            tint: "#ffffff", tintAmount: 0.85, pull: false,
-            onClick: () => sweep({ from: btn.root, side: st.side, colors: st.colors, page: app,
-              work: new Promise((r) => setTimeout(r, paid ? 0 : 700)),
-              change: () => { paid = !paid; show(); } }) });
-          btn.root.style.color = "#0b0d12";
+          btn = new GlassActionButton(stage, { parent: slot, size: "lg", label: "Pay now", icon: "arrow", tint: pref.theme === "light" ? "#111318" : "#ffffff", tintAmount: 0.9, doneLabel: "Paid", resetAfter: 600,
+            onAction: () => {
+              const work = new Promise((r) => setTimeout(r, 600));
+              const turn = () => { paid = true; show(); };
+              if (!sweepPage({ ...sweepFrom(btn.root, st.side), colors: SWEEP_COLORS[st.palette], work, change: turn })) work.then(() => setTimeout(turn, 500));
+              return work;
+            } });
+          btn.root.style.color = pref.theme === "light" ? "#fff" : "#0b0d12";
           btn.root.style.textShadow = "none";
-          stage.ui.insertBefore(btn.root, note);
         };
-        stage.ui.append(note);
         show();
       },
     },
@@ -409,16 +423,14 @@ pay.root.onclick = () => ${callCode().replace("payButton", "pay.root").replace(/
   doc.querySelector("[data-preview]").replaceWith(controls, card);
   const callBlock = document.createElement("div");
   doc.querySelector("[data-usage]").replaceWith(callBlock);
-  const refresh = () => { callBlock.replaceChildren(codeBlock(`import { sweep, sweepFrom, SWEEP } from "${LIB_URL}";\n\n${callCode()}`, "pay.js")); card.refreshCode(); };
+  const refresh = () => { callBlock.replaceChildren(codeBlock(`import { sweepPage, sweepFrom, SWEEP } from "${ORIGIN}/vendor/liquid-glass-ui/sweep.js";\n\n${callCode()}`, "pay.js")); card.refreshCode(); };
   refresh();
   controls.addEventListener("click", (e) => {
     const s = e.target.closest("[data-side]"), p = e.target.closest("[data-pal]");
     if (s) { st.side = s.dataset.side; controls.querySelectorAll("[data-side]").forEach((b) => b.setAttribute("aria-pressed", b === s)); }
-    if (p) { st.palette = p.dataset.pal; st.colors = [...SWEEP_PALETTES[st.palette]]; controls.querySelectorAll("[data-pal]").forEach((b) => b.setAttribute("aria-pressed", b === p));
-      controls.querySelectorAll("input[type=color]").forEach((inp, i) => (inp.value = st.colors[i])); }
+    if (p) { st.palette = p.dataset.pal; controls.querySelectorAll("[data-pal]").forEach((b) => b.setAttribute("aria-pressed", b === p)); }
     refresh();
   });
-  controls.addEventListener("input", (e) => { if (e.target.dataset.i) { st.colors[+e.target.dataset.i] = e.target.value; refresh(); } });
   doc.querySelector("[data-copy-page]").addEventListener("click", (e) => copyText(e.currentTarget, pageMarkdown({ ...c, code: callCode() })));
 }
 
@@ -571,7 +583,7 @@ async function playground(doc) {
   panel.innerHTML = fields.map(([k, n, a, b, s]) => `<label>${n}<output data-o="${k}">${params[k]}</output><input type="range" name="${k}" min="${a}" max="${b}" step="${s}" value="${params[k]}"></label>`).join("")
     + `<label class="row">Tint<input type="color" name="tint" value="${params.tint}"></label><button type="button" class="btn" data-copy>Copy settings</button>`;
   const opts = () => ({ ...params, tint: params.tintAmount > 0 ? params.tint : null });
-  const stage = await makeStage(el, pref.renderer, paint(pref.backdrop === "light" ? "light" : "aurora", { headline: ["Glass that", "you can tune."], seed: 7, headlineY: 0.46 }), { light: { edge: params.edge } });
+  const stage = await makeStage(el, pref.renderer, paint(el, { cols: 21, rows: 13 }), { light: { edge: params.edge } });
   const lens = new GlassLens(stage, { ...opts(), at: [0.5, 0.4] });
   panel.addEventListener("input", (e) => {
     const k = e.target.name; if (!k) return;
