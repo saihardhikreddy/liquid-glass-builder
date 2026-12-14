@@ -4,12 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Liquid Glass Builder: glass components for the web, built from scratch</title>
-  <meta name="description" content="Twenty-nine liquid glass components in CSS, WebGL2 and Three.js, with live previews, copyable code and the Claude skill that builds them.">
-  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="Liquid Glass UI's glass components live, with their code, and the Claude skill that builds liquid glass from scratch in any stack.">
+  <meta name="theme-color" content="#08090a">
   <meta property="og:title" content="Liquid Glass Builder">
-  <meta property="og:description" content="Liquid glass components in CSS, WebGL2 and Three.js, built from scratch.">
+  <meta property="og:description" content="Liquid glass components live, and the Claude skill that builds them.">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="/vendor/liquid-glass-ui/kit.css">
   <link rel="stylesheet" href="/css/site.css">
+  <link rel="modulepreload" href="/vendor/liquid-glass-ui/kit.js">
   <script>
     (() => { const t = localStorage.getItem("lgb-theme") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); document.documentElement.dataset.theme = t; })();
   </script>
@@ -28,7 +33,6 @@
     <nav class="pill" aria-label="Main">
       <a href="/docs" data-link data-nav="docs">Docs</a>
       <a href="/docs/button" data-link data-nav="components">Components</a>
-      <a href="/docs/playground" data-link data-nav="playground">Playground</a>
       <a href="/docs/skill" data-link data-nav="skill">Claude skill</a>
     </nav>
     <div class="bar-end">

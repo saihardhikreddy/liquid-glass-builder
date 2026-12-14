@@ -10,10 +10,10 @@ Live liquid glass components for the web, written from scratch and rendered thre
 | --- | --- |
 | `index.html` | The whole site, a small single-page app: a landing page with a slide-to-open sweep into the docs, a docs page for every component (live preview, code, renderer switch, props, accessibility), guides, a playground and the skill page. |
 | `skill/apple-liquid-glass-builder/SKILL.md` | The Claude skill. `skill/apple-liquid-glass-builder.zip` is the same folder, ready to upload. |
-| `lib/liquid-glass.js` | The library the site runs on. One ES module, no dependencies (Three.js is optional and passed in). |
-| `js/app.js` | Router and pages. `js/docs-data.js` holds every component's words, props and preview code. |
+| `lib/liquid-glass.js` | Our own from-scratch glass library, written by following the skill (no longer used by the pages). One ES module, no dependencies (Three.js is optional and passed in). |
+| `js/app.js` | Router and pages: the landing page, the docs built from the kit's own content, and our guides (Introduction, Glass in 3D, the Claude skill). |
 | `css/` | Site styles, light and dark. |
-| `vendor/liquid-glass-ui/sweep.js` | The page sweep from [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, © 2026 Bilal Abdullah Gürşen), built unchanged from its `glass-sweep.ts` and the modules it imports. The landing page and the Sweep docs page use it. |
+| `vendor/liquid-glass-ui/` | [Liquid Glass UI](https://github.com/bilalgursen/liquid-glass) (MIT, © 2026 Bilal Abdullah Gürşen): its React components, docs demos and page sweep bundled unchanged (`kit.js`, React 19 included), its Tailwind styles (`kit.css`) and its docs text and demo sources in English (`content.js`). Every component page and the landing page's sweep run on it. |
 | `vendor/three/` | Three.js r170 (MIT), served locally for the Three.js demos. |
 
 ## Components
@@ -57,4 +57,4 @@ npx serve -s .   # -s so /docs/... routes fall back to index.html
 
 ## License
 
-MIT. Not affiliated with Apple. The page sweep in `vendor/liquid-glass-ui/` is Liquid Glass UI's, under its own MIT license (see the LICENSE file there). Three.js is MIT, © its authors.
+MIT. Not affiliated with Apple. Everything in `vendor/liquid-glass-ui/` is Liquid Glass UI's, under its own MIT license (see the LICENSE file there). Three.js is MIT, © its authors.
