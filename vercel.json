@@ -1,5 +1,12 @@
 {
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/skill", "destination": "/docs/skill", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/docs", "destination": "/index.html" },
+    { "source": "/docs/:path*", "destination": "/index.html" }
+  ],
   "headers": [
     { "source": "/skill/(.*).md", "headers": [{ "key": "Content-Type", "value": "text/markdown; charset=utf-8" }, { "key": "Access-Control-Allow-Origin", "value": "*" }] },
     { "source": "/lib/(.*)", "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }] }

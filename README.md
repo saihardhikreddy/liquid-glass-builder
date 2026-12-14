@@ -8,16 +8,21 @@ Live liquid glass components for the web, written from scratch and rendered thre
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The showcase: a tunable hero lens, live components with a renderer switch and copyable code, a 3D glass scene and a walkthrough of the shader. |
-| `skill.html` | What the skill does, how to install it, and the full `SKILL.md`. |
+| `index.html` | The whole site, a small single-page app: a landing page with a slide-to-open sweep into the docs, a docs page for every component (live preview, code, renderer switch, props, accessibility), guides, a playground and the skill page. |
 | `skill/apple-liquid-glass-builder/SKILL.md` | The Claude skill. `skill/apple-liquid-glass-builder.zip` is the same folder, ready to upload. |
 | `lib/liquid-glass.js` | The library the site runs on. One ES module, no dependencies (Three.js is optional and passed in). |
-| `js/`, `css/` | Site code. |
+| `js/app.js` | Router and pages. `js/docs-data.js` holds every component's words, props and preview code. |
+| `css/` | Site styles, light and dark. |
 | `vendor/three/` | Three.js r170 (MIT), served locally for the Three.js demos. |
 
 ## Components
 
-`GlassButton`, `GlassTabs`, `GlassCard`, `GlassSlider`, `GlassToggle`, `GlassDroplets`, `GlassLens`, and `sweep()` for page transitions.
+Actions: `GlassButton`, `GlassIconButton`, `GlassActionButton`, `GlassButtonGroup`, `GlassToolbar`, `GlassDock`.
+Choice: `GlassTabs`, `GlassSwitch`, `GlassCheckbox`, `GlassRadioGroup`, `GlassSlider`, `GlassStepper`, `GlassSelect`, `GlassDateReel`.
+Input: `GlassInput`, `GlassSearch`, `GlassSlideToConfirm`.
+Overlays: `GlassDropdownMenu`, `GlassPopover`, `GlassTooltip`, `GlassDialog`, `GlassToast`.
+Surfaces: `GlassCard`, `GlassAccordion`, `GlassBadge`, `GlassCount`, `GlassProgress`, `GlassSurface`.
+Effects: `GlassLens`, `GlassDroplets`, and `sweep()` for page transitions.
 
 ```html
 <div id="stage" style="height:320px"></div>
@@ -46,7 +51,7 @@ One fragment shader: a rounded-box signed distance field per shape, a polynomial
 It's a static site with no build step:
 
 ```sh
-npx serve .
+npx serve -s .   # -s so /docs/... routes fall back to index.html
 ```
 
 ## License

@@ -9,6 +9,9 @@ export const THEMES = {
   dusk: { base: ["#120d1f", "#241536"], blobs: ["#ff6ad5", "#c774e8", "#ad8cff", "#8795e8"], word: "glow" },
   ember: { base: ["#1a0a05", "#2e0f08"], blobs: ["#ff5f2e", "#ffb02e", "#ff2e63", "#ffd27a"], word: "heat" },
   mint: { base: ["#06201b", "#0b2f2a"], blobs: ["#3dffcf", "#66b3ff", "#c3ff8f", "#00e0a4"], word: "fresh" },
+  grid: { base: ["#0c0d11", "#101218"], blobs: ["#3a6bff", "#7c5cff", "#00b3ff", "#ff4fd8"], word: "glass", blobAlpha: "30", shapes: 0.5, gridAlpha: 0.12 },
+  light: { base: ["#f4f1ec", "#e9eef7"], blobs: ["#7cc4ff", "#ffb3d9", "#b4a1ff", "#7ff0d0"], word: "light", light: true },
+  night: { base: ["#07080b", "#0b0c11"], blobs: ["#2b5cff", "#7c5cff", "#00b3ff", "#ff4fd8"], word: false, blobAlpha: "38", shapes: 0, gridAlpha: 0.06 },
 };
 
 function rand(seed) {
@@ -27,12 +30,12 @@ export function backdrop(themeName = "aurora", opts = {}) {
     ctx.fillRect(0, 0, w, h);
 
     // Soft colour fields.
-    ctx.globalCompositeOperation = "lighter";
+    ctx.globalCompositeOperation = t.light ? "multiply" : "lighter";
     for (let i = 0; i < 7; i++) {
       const x = r() * w, y = r() * h, rad = (0.25 + r() * 0.35) * Math.max(w, h);
       const rg = ctx.createRadialGradient(x, y, 0, x, y, rad);
       const c = t.blobs[i % t.blobs.length];
-      rg.addColorStop(0, c + (opts.blobAlpha ?? "88"));
+      rg.addColorStop(0, c + (opts.blobAlpha ?? t.blobAlpha ?? (t.light ? "aa" : "88")));
       rg.addColorStop(1, c + "00");
       ctx.fillStyle = rg;
       ctx.fillRect(0, 0, w, h);
@@ -40,7 +43,7 @@ export function backdrop(themeName = "aurora", opts = {}) {
     ctx.globalCompositeOperation = "source-over";
 
     // Fine grid so refraction reads.
-    ctx.strokeStyle = "rgba(255,255,255,.08)";
+    ctx.strokeStyle = t.light ? `rgba(0,0,0,${t.gridAlpha ?? 0.06})` : `rgba(255,255,255,${t.gridAlpha ?? 0.08})`;
     ctx.lineWidth = 1;
     const step = opts.grid ?? 28;
     ctx.beginPath();
@@ -49,7 +52,8 @@ export function backdrop(themeName = "aurora", opts = {}) {
     ctx.stroke();
 
     // Crisp shapes: rings, bars and dots.
-    for (let i = 0; i < 5; i++) {
+    const nShapes = Math.round(5 * (opts.shapes ?? t.shapes ?? 1));
+    for (let i = 0; i < nShapes; i++) {
       ctx.strokeStyle = t.blobs[i % 4];
       ctx.globalAlpha = 0.85;
       ctx.lineWidth = 6 + r() * 10;
@@ -57,7 +61,7 @@ export function backdrop(themeName = "aurora", opts = {}) {
       ctx.arc(r() * w, r() * h, 20 + r() * 70, 0, Math.PI * 2);
       ctx.stroke();
     }
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < Math.round(nShapes * 1.2); i++) {
       ctx.fillStyle = t.blobs[(i + 1) % 4];
       ctx.globalAlpha = 0.75;
       ctx.save();
@@ -67,19 +71,19 @@ export function backdrop(themeName = "aurora", opts = {}) {
       ctx.restore();
     }
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "rgba(255,255,255,.55)";
+    ctx.fillStyle = t.light ? "rgba(0,0,0,.25)" : "rgba(255,255,255,.55)";
     for (let y = 14; y < h; y += 22) for (let x = 14; x < w; x += 22) if (r() < 0.08) ctx.fillRect(x, y, 2, 2);
 
     // Big type.
     if (opts.headline) {
       drawHeadline(ctx, w, h, opts.headline, opts);
-    } else if (opts.word !== false) {
+    } else if (opts.word !== false && t.word !== false) {
       const word = opts.word ?? t.word;
       const size = Math.min(w / (word.length * 0.62), h * 0.55);
       ctx.font = `800 ${size}px ${FONT}`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = "rgba(255,255,255,.14)";
+      ctx.fillStyle = t.light ? "rgba(0,0,0,.07)" : "rgba(255,255,255,.14)";
       ctx.fillText(word, w / 2, h * (opts.wordY ?? 0.5));
     }
   };

@@ -1,7 +1,5 @@
-import { highlight, copyButton } from "./highlight.js";
-import "./nav.js";
+import { highlight } from "./highlight.js";
 
-const SKILL_URL = new URL("../skill/apple-liquid-glass-builder/SKILL.md", import.meta.url).href;
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 function inline(s) {
@@ -58,19 +56,3 @@ export function renderMarkdown(src) {
   flushPara(); flushList();
   return out.join("\n");
 }
-
-const target = document.getElementById("skill-md");
-let raw = "";
-try {
-  raw = await (await fetch(SKILL_URL)).text();
-  target.innerHTML = renderMarkdown(raw);
-} catch {
-  target.innerHTML = `Could not load SKILL.md. <a href="${SKILL_URL}">Open it directly</a>.`;
-}
-copyButton(document.getElementById("copy-skill"), () => raw);
-
-const cmd = `mkdir -p ~/.claude/skills/apple-liquid-glass-builder
-curl -fsSL ${SKILL_URL} \\
-  -o ~/.claude/skills/apple-liquid-glass-builder/SKILL.md`;
-document.getElementById("install-cmd").innerHTML = highlight(cmd);
-copyButton(document.getElementById("copy-install"), () => cmd);

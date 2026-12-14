@@ -1,8 +1,8 @@
 // A real 3D glass tile in Three.js: physical transmission, rounded box, spring-driven tilt.
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { Spring } from "../lib/liquid-glass.js";
-import { backdrop } from "./backdrops.js";
+import { Spring } from "/lib/liquid-glass.js";
+import { backdrop } from "/js/backdrops.js";
 
 export function mountGlass3D(el, THREE) {
   const renderer = new THREE.WebGLRenderer({ antialias: true });
