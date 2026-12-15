@@ -24,7 +24,7 @@ const ICON_LINK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" s
 
 const PAGE = Object.fromEntries(KIT.pages.map((p) => [p.slug, p]));
 const COMPONENT_SLUGS = KIT.pages.filter((p) => p.group === "components").map((p) => p.slug);
-const GUIDES = [["introduction", "Introduction"], ["installation", "Installation"], ["layout", "Building a screen"], ["three-d", "Glass in 3D"], ["skill", "The Claude skill"]];
+const GUIDES = [["introduction", "Introduction"], ["installation", "Installation"], ["layout", "Building a screen"], ["three-d", "Glass in 3D"], ["studio", "Glass Studio"], ["skill", "The Claude skill"]];
 const ORDER = [...GUIDES.map(([s]) => s), ...COMPONENT_SLUGS];
 const titleOf = (slug) => PAGE[slug]?.title ?? GUIDES.find(([s]) => s === slug)?.[1] ?? slug;
 
@@ -310,6 +310,23 @@ const GUIDE_PAGES = {
         <li><b>It stays out of the way.</b> Real HTML underneath, the render loop asleep when nothing moves, and nothing moves under reduced motion.</li>
       </ol>`;
     doc.querySelector("[data-hero]").replaceWith(demoCard("glass-button-clear"));
+  },
+  studio(doc) {
+    doc.innerHTML = `
+      <p class="eyebrow">Get started <span class="new-tag">New</span></p>
+      <h1>Glass Studio</h1>
+      <p class="lead">Tune one piece of glass by hand and take it with you: as plain CSS for any stack, as vanilla WebGL2 with no React and no build step, or as a prompt for the Claude skill. Drag the glass, drop in your own image to see it bend, and copy a link that opens this exact glass.</p>
+      <div data-studio></div>
+      <h2>What each control does</h2>
+      <ul class="a11y">
+        <li><b>Refraction</b> is how far the rim pulls the backdrop inward. The middle stays clear.</li>
+        <li><b>Frost</b> blurs what is behind. Keep it low and it still reads as glass.</li>
+        <li><b>Colour fringe</b> splits red, green and blue a little at the edge, like a real lens.</li>
+        <li><b>Magnify</b> enlarges the middle, the way a drop of water does.</li>
+        <li><b>Your image</b> is drawn into the canvas in this tab and never leaves your browser.</li>
+      </ul>`;
+    const el = doc.querySelector("[data-studio]");
+    import("/js/studio.js").then((m) => { if (el.isConnected) cleanups.push(m.mountStudio(el)); });
   },
   "three-d"(doc) {
     doc.innerHTML = `
