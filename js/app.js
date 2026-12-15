@@ -77,7 +77,7 @@ function render(path, { keepScroll = false } = {}) {
     document.body.dataset.view = "docs";
     const slug = m[1] || "introduction";
     renderDocs(slug);
-    const nav = PAGE[slug]?.group === "components" ? "components" : slug === "skill" ? "skill" : "docs";
+    const nav = PAGE[slug]?.group === "components" ? "components" : slug === "skill" || slug === "studio" ? slug : "docs";
     document.querySelector(`[data-nav=${nav}]`)?.setAttribute("aria-current", "page");
   } else { document.body.dataset.view = "docs"; renderNotFound(); }
   scrollTo(0, keepScroll ? y : 0);
@@ -111,7 +111,7 @@ function renderHome() {
       <p class="muted">Add the components to a React app with one command, or give Claude the skill and ask for glass in your own stack.</p>
       <div class="split">
         <div data-install></div>
-        <div class="cta-col"><a class="btn primary" href="/docs/installation" data-link>Installation</a><a class="btn" href="/docs/skill" data-link>Get the Claude skill</a></div>
+        <div class="cta-col"><a class="btn primary" href="/docs/installation" data-link>Installation</a><a class="btn" href="/docs/studio" data-link>Open Glass Studio</a><a class="btn" href="/docs/skill" data-link>Get the Claude skill</a></div>
       </div>
     </div>
   </section>
