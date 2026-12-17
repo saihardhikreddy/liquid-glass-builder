@@ -2,11 +2,18 @@ import { highlight } from "./highlight.js";
 
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
+// Code spans are cut out first so that ** or [x](url) inside backticks stays literal.
 function inline(s) {
-  return esc(s)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
+  const parts = s.split(/(`[^`]+`)/);
+  return parts
+    .map((p, i) =>
+      i % 2
+        ? `<code>${esc(p.slice(1, -1))}</code>`
+        : esc(p)
+            .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+            .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+    )
+    .join("");
 }
 
 /** Just enough Markdown for SKILL.md: front matter, headings, lists, code fences, paragraphs. */

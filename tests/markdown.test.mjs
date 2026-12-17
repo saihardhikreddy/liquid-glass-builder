@@ -1,0 +1,26 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { renderMarkdown } from "../js/markdown.js";
+
+test("bold and links render outside code spans", () => {
+  assert.equal(
+    renderMarkdown("Use **bold** and [docs](https://example.com)."),
+    '<p>Use <strong>bold</strong> and <a href="https://example.com">docs</a>.</p>'
+  );
+});
+
+test("markdown inside a code span stays literal", () => {
+  assert.equal(
+    renderMarkdown("Glob `src/**/*.js` or `**x**` and `[a](https://b.c)`"),
+    "<p>Glob <code>src/**/*.js</code> or <code>**x**</code> and <code>[a](https://b.c)</code></p>"
+  );
+});
+
+test("code spans are still escaped", () => {
+  assert.equal(renderMarkdown("`<div>`"), "<p><code>&lt;div&gt;</code></p>");
+});
+
+test("front matter, headings and lists", () => {
+  const html = renderMarkdown("---\nname: x\n---\n# Title\n- a\n- b\n");
+  assert.equal(html, '<div class="fm">name: x</div>\n<h1>Title</h1>\n<ul><li>a</li><li>b</li></ul>');
+});
