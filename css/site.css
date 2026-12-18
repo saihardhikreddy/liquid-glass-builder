@@ -328,6 +328,7 @@ pre:not(.kit-stage *) { font: 13px/1.7 var(--mono); }
 .doc a:not(.kit-stage *) { color: var(--text); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 4px; }
 .doc a:hover:not(.kit-stage *) { text-decoration-color: var(--text); }
 .doc .pager a, .doc .chip, .doc .btn { text-decoration: none; }
+.doc .btn.primary:not(.kit-stage *) { color: var(--bg); }
 
 /* ---------- Glass Studio (original to this site) ---------- */
 .new-tag { display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font: 500 11px/18px var(--font); color: var(--text); background: var(--hover); border: 1px solid var(--line); vertical-align: 1px; }

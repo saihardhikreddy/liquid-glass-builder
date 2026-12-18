@@ -294,7 +294,7 @@ const GUIDE_PAGES = {
     doc.innerHTML = `
       <p class="eyebrow">Get started</p>
       <h1>Introduction</h1>
-      <p class="lead">Liquid Glass Builder shows liquid glass on the web two ways: the ${COMPONENT_SLUGS.length} components of <a href="${KIT_REPO}">Liquid Glass UI</a>, live on every page here exactly as their author built them, and <code>apple-liquid-glass-builder</code>, a Claude skill that builds glass like it from scratch in plain CSS, WebGL2 or Three.js, in whatever stack you use.</p>
+      <p class="lead">Liquid Glass Builder shows liquid glass on the web two ways: the ${COMPONENT_SLUGS.length} components of <a href="${KIT_REPO}">Liquid Glass UI</a>, live on every page here exactly as their author built them, and <code>apple-liquid-glass-builder</code>, a Claude skill that installs the same glass in whatever stack you use.</p>
       <div data-hero></div>
       <h2>Two ways in</h2>
       <div class="tiers two">
@@ -356,12 +356,12 @@ scene.add(new THREE.Mesh(new RoundedBoxGeometry(3.6, 2.2, 0.5, 8, 0.48), glass))
     doc.innerHTML = `
       <p class="eyebrow">Get started</p>
       <h1>The Claude skill</h1>
-      <p class="lead"><code>apple-liquid-glass-builder</code> teaches Claude to build liquid glass from scratch in CSS, WebGL2 or Three.js: refraction, frost, rim light, gooey merge, spring motion and the page sweep. Everything on this site was built by following it.</p>
+      <p class="lead"><code>apple-liquid-glass-builder</code> gives Claude the glass this site runs on: the components and engine of every preview here (as React source, and as one browser file for any other stack), the vanilla library behind Glass Studio and its tuned presets. Claude installs those files in your project instead of writing a shader, so what you get looks like this site.</p>
       <div class="doc-actions"><a class="btn primary" href="/skill/apple-liquid-glass-builder.zip" download>Download the skill (.zip)</a><a class="btn" href="/skill/apple-liquid-glass-builder/SKILL.md">View SKILL.md</a><button class="btn" type="button" data-copy>Copy SKILL.md</button></div>
       <h2>Install</h2>
       <div class="tiers two">
         <div><b>Claude apps</b><p>Download the zip, open Settings, find Skills (under Capabilities), upload it and turn it on.</p></div>
-        <div><b>Claude Code</b><p>Put SKILL.md in <code>~/.claude/skills/apple-liquid-glass-builder/</code>, or in <code>.claude/skills/</code> inside a project.</p></div>
+        <div><b>Claude Code</b><p>Unzip the whole folder into <code>~/.claude/skills/</code> (or <code>.claude/skills/</code> inside a project). SKILL.md alone is not enough: the glass lives in its <code>assets/</code> folder.</p></div>
       </div>
       <div data-cmd></div>
       <h2>Things to ask</h2>
@@ -371,12 +371,12 @@ scene.add(new THREE.Mesh(new RoundedBoxGeometry(3.6, 2.2, 0.5, 8, 0.48), glass))
         <li>"When checkout succeeds, sweep the page from the Pay button to the receipt."</li>
         <li>"Give my Three.js product viewer a frosted glass control panel."</li>
         <li>"Turn these notification cards into draggable glass that wobbles."</li>
-        <li>"Port the glass switch to SwiftUI and Flutter."</li>
+        <li>"Add a glass select and a slide-to-pay to my Vue checkout page."</li>
       </ul>
       <h2>SKILL.md</h2>
       <article class="md" id="skill-md">Loading…</article>`;
     const url = ORIGIN + "/skill/apple-liquid-glass-builder/SKILL.md";
-    const cmd = `mkdir -p ~/.claude/skills/apple-liquid-glass-builder\ncurl -fsSL ${url} \\\n  -o ~/.claude/skills/apple-liquid-glass-builder/SKILL.md`;
+    const cmd = `mkdir -p ~/.claude/skills && cd ~/.claude/skills\ncurl -fsSLO ${ORIGIN}/skill/apple-liquid-glass-builder.zip\nrm -rf apple-liquid-glass-builder && unzip -q apple-liquid-glass-builder.zip && rm apple-liquid-glass-builder.zip`;
     doc.querySelector("[data-cmd]").replaceWith(codeBlock(cmd, "terminal"));
     let raw = "";
     fetch(url).then((r) => r.text()).then((t) => { raw = t; const el = doc.querySelector("#skill-md"); if (el) el.innerHTML = renderMarkdown(t); });

@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Liquid glass, no build step</title>
+<link rel="stylesheet" href="./liquid-glass-ui.css">
+<style>
+ body{margin:0;background:#fbfbfc;font-family:system-ui,sans-serif}
+ .stage{background:var(--stage);min-height:340px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:28px;padding:48px;margin:16px;border-radius:16px;position:relative;isolation:isolate}
+ .row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+ .grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(0,0,0,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(0,0,0,.1) 1px,transparent 1px);background-size:40px 40px;background-position:center;-webkit-mask:radial-gradient(closest-side,#000 40%,transparent);mask:radial-gradient(closest-side,#000 40%,transparent)}
+</style></head><body>
+<div class="stage"><div class="grid"></div><div id="clear"></div></div>
+<div class="stage"><div class="row" id="tinted"></div></div>
+<div class="stage"><div id="tabs"></div><div id="slide" style="width:256px"></div><div id="sw"></div></div>
+<script type="module">
+import { mount, h, GlassButton, GlassTabs, GlassSlideToConfirm, Switch, React } from "./liquid-glass-ui.js";
+mount("#clear", GlassButton, { size: "xl", tint: 0 }, "Play");
+mount("#tinted", h(React.Fragment, null,
+  h(GlassButton, { material: "tinted", size: "lg", className: "bg-blue-600 text-white" }, "Continue"),
+  h(GlassButton, { material: "tinted", size: "lg", className: "bg-neutral-900 text-white" }, "Publish"),
+  h(GlassButton, { material: "tinted", size: "lg", className: "bg-rose-600 text-white" }, "Delete"),
+  h(GlassButton, { material: "tinted", size: "lg", style: { background: "#fff", color: "#171717", border: "1px solid rgba(0,0,0,.15)" } }, "Cancel")));
+function Tabs(){ const [v,setV]=React.useState("week"); return h(GlassTabs,{ "aria-label":"Range", size:"lg", value:v, onValueChange:setV, options:[{value:"day",label:"Day"},{value:"week",label:"Week"},{value:"month",label:"Month"},{value:"year",label:"Year"}]}); }
+mount("#tabs", Tabs);
+mount("#slide", GlassSlideToConfirm, { size: "xl", pendingLabel: "Sending", successLabel: "Sent", resetAfter: 2600, onConfirm: () => new Promise(r=>setTimeout(r,1400)) }, "Send");
+function Sw(){ const [on,setOn]=React.useState(true); return h(Switch,{label:"Notifications",description:"Banners and sounds",checked:on,onChange:setOn}); }
+mount("#sw", Sw);
+window.__ok = true;
+</script></body></html>

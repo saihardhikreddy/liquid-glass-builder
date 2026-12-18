@@ -61,7 +61,7 @@ Drag the glass knob and the page turns behind a wave of colour that starts from 
   <tr>
     <td colspan="2" valign="top">
       <h3>🤖 The Claude skill</h3>
-      <code>apple-liquid-glass-builder</code> teaches Claude to build all of this from scratch in CSS, WebGL2 or Three.js, for React, plain HTML, Vue, Svelte or native. It covers refraction, frost, rim light, gooey merge, spring motion and the page sweep. <a href="https://liquid-glass-builder.vercel.app/skill/apple-liquid-glass-builder.zip">Download the .zip</a> and add it to Claude.
+      <code>apple-liquid-glass-builder</code> gives Claude the glass this site runs on: the components and engine behind every preview (React source, plus one browser file for plain HTML, Vue, Svelte or anything else) and the vanilla library behind Glass Studio with its tuned presets. Claude installs those files instead of writing a shader, so the result looks like this site. <a href="https://liquid-glass-builder.vercel.app/skill/apple-liquid-glass-builder.zip">Download the .zip</a> and add it to Claude.
     </td>
   </tr>
 </table>
@@ -144,7 +144,7 @@ js/app.js                  router, landing page, docs pages, guides
 js/studio.js               Glass Studio
 js/glass3d.js              the Three.js scene
 lib/liquid-glass.js        our from-scratch WebGL2 / CSS / Three.js glass library
-skill/                     the Claude skill (SKILL.md + ready-to-upload .zip)
+skill/                     the Claude skill (SKILL.md, bundled glass in assets/, ready-to-upload .zip)
 vendor/liquid-glass-ui/    Liquid Glass UI's components, demos and sweep (MIT)
 vendor/three/              Three.js r170 (MIT)
 ```
@@ -159,7 +159,7 @@ npx serve -s .     # -s so /docs/... routes fall back to index.html
 
 ## ✦ Credits
 
-The component previews, their docs and the page sweep are [**Liquid Glass UI**](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen (MIT), bundled unchanged in `vendor/liquid-glass-ui/` with its license. Glass Studio, the vanilla library, the 3D page and the Claude skill are original to this repo. Three.js is MIT, © its authors.
+The component previews, their docs and the page sweep are [**Liquid Glass UI**](https://github.com/bilalgursen/liquid-glass) by Bilal Abdullah Gürşen (MIT), bundled unchanged in `vendor/liquid-glass-ui/` with its license. The Claude skill bundles it too (its React source, and a browser build with React 19 inside), with the license. Glass Studio, the vanilla library, the 3D page and the skill's instructions are original to this repo. Three.js is MIT, © its authors.
 
 <div align="center">
 <br>
