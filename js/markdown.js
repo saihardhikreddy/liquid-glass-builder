@@ -28,7 +28,7 @@ export function renderMarkdown(src) {
   const lines = text.split("\n");
   let i = 0, para = [], list = null;
   const flushPara = () => { if (para.length) out.push(`<p>${inline(para.join(" "))}</p>`); para = []; };
-  const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map((x) => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; };
+  const flushList = () => { if (list) out.push(`<${list.tag}${list.start > 1 ? ` start="${list.start}"` : ""}>${list.items.map((x) => `<li>${inline(x)}</li>`).join("")}</${list.tag}>`); list = null; };
   while (i < lines.length) {
     const line = lines[i];
     let m;
@@ -48,7 +48,9 @@ export function renderMarkdown(src) {
     } else if ((m = line.match(/^\s*(?:[-*]|(\d+)\.)\s+(.*)/))) {
       flushPara();
       const tag = m[1] ? "ol" : "ul";
-      if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+      // Keep the number an ordered list starts at, so steps split by a code fence
+      // (1. ... ```...``` 2. ...) don't restart at 1.
+      if (!list || list.tag !== tag) { flushList(); list = { tag, items: [], start: m[1] ? Number(m[1]) : 1 }; }
       list.items.push(m[2]);
     } else if (/^\s+\S/.test(line) && list) {
       list.items[list.items.length - 1] += " " + line.trim();

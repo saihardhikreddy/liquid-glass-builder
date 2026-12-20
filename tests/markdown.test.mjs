@@ -24,3 +24,9 @@ test("front matter, headings and lists", () => {
   const html = renderMarkdown("---\nname: x\n---\n# Title\n- a\n- b\n");
   assert.equal(html, '<div class="fm">name: x</div>\n<h1>Title</h1>\n<ul><li>a</li><li>b</li></ul>');
 });
+
+test("an ordered list split by a code fence keeps counting", () => {
+  const html = renderMarkdown("1. Install\n```\nnpm i\n```\n2. Run\n");
+  assert.match(html, /^<ol><li>Install<\/li><\/ol>/);
+  assert.match(html, /<ol start="2"><li>Run<\/li><\/ol>$/);
+});
