@@ -30,3 +30,16 @@ test("an ordered list split by a code fence keeps counting", () => {
   assert.match(html, /^<ol><li>Install<\/li><\/ol>/);
   assert.match(html, /<ol start="2"><li>Run<\/li><\/ol>$/);
 });
+
+test("a pipe table renders as a table, pipes in code spans stay in their cell", () => {
+  assert.equal(
+    renderMarkdown("| Project | Copy |\n| --- | :---: |\n| **React** | `a|b` |\n| Other |\n\nAfter."),
+    "<table><thead><tr><th>Project</th><th>Copy</th></tr></thead><tbody>" +
+      "<tr><td><strong>React</strong></td><td><code>a|b</code></td></tr>" +
+      "<tr><td>Other</td><td></td></tr></tbody></table>\n<p>After.</p>"
+  );
+});
+
+test("a pipe line without a rule under it is still a paragraph", () => {
+  assert.equal(renderMarkdown("| not a table |"), "<p>| not a table |</p>");
+});

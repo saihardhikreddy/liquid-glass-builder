@@ -16,7 +16,22 @@ function inline(s) {
     .join("");
 }
 
-/** Just enough Markdown for SKILL.md: front matter, headings, lists, code fences, paragraphs. */
+// Cells of a "| a | b |" table row. A pipe inside a code span is part of the cell, not a border.
+function cells(line) {
+  const row = line.trim().replace(/^\|/, "").replace(/\|$/, "");
+  const out = [];
+  let cell = "", code = false;
+  for (const ch of row) {
+    if (ch === "`") code = !code;
+    if (ch === "|" && !code) { out.push(cell.trim()); cell = ""; } else cell += ch;
+  }
+  out.push(cell.trim());
+  return out;
+}
+
+const TABLE_RULE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
+
+/** Just enough Markdown for SKILL.md: front matter, headings, lists, code fences, tables, paragraphs. */
 export function renderMarkdown(src) {
   const out = [];
   let text = src.replace(/\r\n/g, "\n");
@@ -39,6 +54,18 @@ export function renderMarkdown(src) {
       while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
       out.push(`<pre><code>${highlight(buf.join("\n"))}</code></pre>`);
       i++;
+      continue;
+    }
+    // A table: a "| ... |" header row, then a "| --- | --- |" rule. SKILL.md's "which assets to
+    // copy" table used to come out as one paragraph of pipes.
+    if (line.trim().startsWith("|") && i + 1 < lines.length && TABLE_RULE.test(lines[i + 1])) {
+      flushPara(); flushList();
+      const head = cells(line);
+      const body = [];
+      i += 2;
+      while (i < lines.length && lines[i].trim().startsWith("|")) body.push(cells(lines[i++]));
+      const row = (r, tag) => `<tr>${head.map((_, k) => `<${tag}>${inline(r[k] ?? "")}</${tag}>`).join("")}</tr>`;
+      out.push(`<table><thead>${row(head, "th")}</thead><tbody>${body.map((r) => row(r, "td")).join("")}</tbody></table>`);
       continue;
     }
     if ((m = line.match(/^(#{1,4})\s+(.*)/))) {
