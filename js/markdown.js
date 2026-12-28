@@ -31,6 +31,14 @@ function cells(line) {
 
 const TABLE_RULE = /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/;
 
+// Column alignment from the rule row: ":---" left, ":---:" center, "---:" right, "---" none.
+function aligns(rule) {
+  return cells(rule).map((c) => {
+    const l = c.startsWith(":"), r = c.endsWith(":");
+    return l && r ? "center" : r ? "right" : l ? "left" : "";
+  });
+}
+
 /** Just enough Markdown for SKILL.md: front matter, headings, lists, code fences, tables, paragraphs. */
 export function renderMarkdown(src) {
   const out = [];
@@ -61,10 +69,12 @@ export function renderMarkdown(src) {
     if (line.trim().startsWith("|") && i + 1 < lines.length && TABLE_RULE.test(lines[i + 1])) {
       flushPara(); flushList();
       const head = cells(line);
+      const align = aligns(lines[i + 1]);
       const body = [];
       i += 2;
       while (i < lines.length && lines[i].trim().startsWith("|")) body.push(cells(lines[i++]));
-      const row = (r, tag) => `<tr>${head.map((_, k) => `<${tag}>${inline(r[k] ?? "")}</${tag}>`).join("")}</tr>`;
+      const open = (tag, k) => (align[k] ? `<${tag} style="text-align:${align[k]}">` : `<${tag}>`);
+      const row = (r, tag) => `<tr>${head.map((_, k) => `${open(tag, k)}${inline(r[k] ?? "")}</${tag}>`).join("")}</tr>`;
       out.push(`<table><thead>${row(head, "th")}</thead><tbody>${body.map((r) => row(r, "td")).join("")}</tbody></table>`);
       continue;
     }

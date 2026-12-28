@@ -34,12 +34,18 @@ test("an ordered list split by a code fence keeps counting", () => {
 test("a pipe table renders as a table, pipes in code spans stay in their cell", () => {
   assert.equal(
     renderMarkdown("| Project | Copy |\n| --- | :---: |\n| **React** | `a|b` |\n| Other |\n\nAfter."),
-    "<table><thead><tr><th>Project</th><th>Copy</th></tr></thead><tbody>" +
-      "<tr><td><strong>React</strong></td><td><code>a|b</code></td></tr>" +
-      "<tr><td>Other</td><td></td></tr></tbody></table>\n<p>After.</p>"
+    '<table><thead><tr><th>Project</th><th style="text-align:center">Copy</th></tr></thead><tbody>' +
+      '<tr><td><strong>React</strong></td><td style="text-align:center"><code>a|b</code></td></tr>' +
+      '<tr><td>Other</td><td style="text-align:center"></td></tr></tbody></table>\n<p>After.</p>'
   );
 });
 
 test("a pipe line without a rule under it is still a paragraph", () => {
   assert.equal(renderMarkdown("| not a table |"), "<p>| not a table |</p>");
+});
+
+test("table columns follow the rule row's alignment colons", () => {
+  const html = renderMarkdown("| a | b | c | d |\n| :--- | :---: | ---: | --- |\n| 1 | 2 | 3 | 4 |");
+  assert.match(html, /<th style="text-align:left">a<\/th><th style="text-align:center">b<\/th><th style="text-align:right">c<\/th><th>d<\/th>/);
+  assert.match(html, /<td style="text-align:left">1<\/td><td style="text-align:center">2<\/td><td style="text-align:right">3<\/td><td>4<\/td>/);
 });
