@@ -11,7 +11,10 @@ function inline(s) {
         ? `<code>${esc(p.slice(1, -1))}</code>`
         : esc(p)
             .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-            .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>')
+            // [text](url), and a bare https:// URL as GitHub shows it: a link, without the
+            // full stop or bracket that follows it ("(MIT, https://github.com/x/y).").
+            .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)|\bhttps?:\/\/[^\s<]*[^\s<.,;:!?)'"]/g,
+              (m, text, url) => (url ? `<a href="${url}">${text}</a>` : `<a href="${m}">${m}</a>`))
     )
     .join("");
 }

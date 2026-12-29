@@ -49,3 +49,16 @@ test("table columns follow the rule row's alignment colons", () => {
   assert.match(html, /<th style="text-align:left">a<\/th><th style="text-align:center">b<\/th><th style="text-align:right">c<\/th><th>d<\/th>/);
   assert.match(html, /<td style="text-align:left">1<\/td><td style="text-align:center">2<\/td><td style="text-align:right">3<\/td><td>4<\/td>/);
 });
+
+test("bare URLs become links, without the punctuation after them", () => {
+  assert.equal(
+    renderMarkdown("Credits (MIT, https://github.com/a/b). See https://x.dev/?q=1&r=2, too."),
+    '<p>Credits (MIT, <a href="https://github.com/a/b">https://github.com/a/b</a>). ' +
+      'See <a href="https://x.dev/?q=1&amp;r=2">https://x.dev/?q=1&amp;r=2</a>, too.</p>'
+  );
+  // A Markdown link is not linked twice, and a URL in a code span stays code.
+  assert.equal(
+    renderMarkdown("[site](https://a.b/c) and `https://a.b/c`"),
+    '<p><a href="https://a.b/c">site</a> and <code>https://a.b/c</code></p>'
+  );
+});
