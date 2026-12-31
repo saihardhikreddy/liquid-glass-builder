@@ -58,11 +58,19 @@ export function renderMarkdown(src) {
   while (i < lines.length) {
     const line = lines[i];
     let m;
-    if ((m = line.match(/^```(\w*)/))) {
+    // A fence may be indented (a code block inside a numbered step) and may use ~~~. Only a
+    // fence at column 0 used to count, so an indented block came out as a paragraph with its
+    // ``` marks, and its lines were joined onto the list item.
+    if ((m = line.match(/^( *)(`{3,}|~{3,})(\w*)/))) {
       flushPara(); flushList();
+      const indent = m[1].length, fence = m[2];
       const buf = [];
       i++;
-      while (i < lines.length && !lines[i].startsWith("```")) buf.push(lines[i++]);
+      while (i < lines.length && !lines[i].trimStart().startsWith(fence)) {
+        const l = lines[i++];
+        // Drop the fence's own indent from each line, as CommonMark does.
+        buf.push(l.slice(Math.min(indent, l.length - l.trimStart().length)));
+      }
       out.push(`<pre><code>${highlight(buf.join("\n"))}</code></pre>`);
       i++;
       continue;

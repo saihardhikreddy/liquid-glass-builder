@@ -62,3 +62,14 @@ test("bare URLs become links, without the punctuation after them", () => {
     '<p><a href="https://a.b/c">site</a> and <code>https://a.b/c</code></p>'
   );
 });
+
+test("indented and tilde code fences are code blocks", () => {
+  const html = renderMarkdown("1. Install\n   ```\n   npm i\n     --save\n   ```\n2. Run\n");
+  assert.match(html, /^<ol><li>Install<\/li><\/ol>\n<pre><code>/);
+  assert.doesNotMatch(html, /```/);
+  assert.match(html, /npm i\n  --save/);
+  assert.match(html, /<ol start="2"><li>Run<\/li><\/ol>$/);
+  const tilde = renderMarkdown("~~~\n**not bold**\n~~~\nafter\n");
+  assert.doesNotMatch(tilde, /<strong>/);
+  assert.match(tilde, /<p>after<\/p>$/);
+});
